@@ -1,0 +1,22 @@
+{
+  "name": "into-the-starry-night",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《星夜回廊》Starry Night Corridor — 3D Interactive Painterly Art Experience",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@dgreenheck/ez-tree": "1.1.0",
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

@@ -1,0 +1,27 @@
+/
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+
+/index.html
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+
+/audio/*
+  Cache-Control: public, max-age=604800
+  X-Content-Type-Options: nosniff
+
+/fonts/*
+  Cache-Control: public, max-age=604800
+  X-Content-Type-Options: nosniff
+
+/models/*
+  Cache-Control: public, max-age=604800
+  X-Content-Type-Options: nosniff
+
+/textures/*
+  Cache-Control: public, max-age=604800
+  X-Content-Type-Options: nosniff

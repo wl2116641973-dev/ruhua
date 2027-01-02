@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.zongkongshi/
+*.log
+.DS_Store
+验收/
+submission/
+docs/HANDOFF_ANTIGRAVITY.md

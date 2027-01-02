@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      if (!location.pathname.startsWith('//') && !location.pathname.endsWith('/') && !/\.[^/]+$/.test(location.pathname))
+        location.replace(location.pathname + '/' + location.search + location.hash);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>星夜回廊 · 星月夜与睡莲</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230b2144%22/%3E%3Cpath%20fill%3D%22%23ffda80%22%20d%3D%22M17%204a12%2012%200%201%200%2011%2016A10%2010%200%200%201%2017%204Z%22/%3E%3Cpath%20fill%3D%22%23fff2bd%22%20d%3D%22m23%204%201.3%204.7L29%2010l-4.7%201.3L23%2016l-1.3-4.7L17%2010l4.7-1.3Z%22/%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2216%22%20r%3D%221.3%22%20fill%3D%22%23f9e8a4%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23efac55%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20d%3D%22M8%2017q1%207%209%208%22/%3E%3C/svg%3E" />
+    <link rel="preload" as="image" media="(min-aspect-ratio: 3/4)" href="/assets/gallery-walk.webp" fetchpriority="high" />
+    <link rel="preload" as="image" media="(max-aspect-ratio: 3/4)" href="/assets/gallery-walk-portrait.webp" fetchpriority="high" />
+    <link rel="preload" href="/fonts/LongCang-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <p id="graphics-status" role="status" hidden>画面暂时中断，正在恢复…</p>
+      <div id="ui-root" data-phase="prelude"></div>
+      <div id="opening">
+        <video muted playsinline preload="auto" aria-hidden="true"></video>
+        <div class="prelude-title"><span>星夜回廊</span></div>
+        <p role="status">闭馆后，画里的风停了。</p>
+        <button type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="1"/></svg>
+          <span>长按 Space 跳过</span>
+        </button>
+      </div>
+    </div>
+    <script type="module">
+      // Paint the local poster and title before evaluating Three. The muted
+      // film waits for the title's ink dissolve so its first frame and the
+      // live corridor are separated by the exact same held beat.
+      const opening = document.getElementById('opening');
+      const video = opening.querySelector('video');
+      if (matchMedia('(pointer:coarse)').matches)
+        opening.querySelector('button span').textContent = '长按屏幕跳过';
+      const filmExtension = video.canPlayType('video/webm; codecs="vp9"') ? '.webm' : '.mp4';
+      const format = () => {
+        const aspect = innerWidth / Math.max(1, innerHeight);
+        return aspect < .75 ? 'portrait' : aspect >= 1.55 ? 'wide' : 'live';
+      };
+      let currentFormat;
+      const fitOpening = () => {
+        if (!opening.isConnected || opening.classList.contains('live')) {
+          observer.disconnect();
+          return;
+        }
+        const next = format();
+        if (next === currentFormat) return;
+        // Once the film has started, hand its last sample to the live walk.
+        // Loading another clip here would restart the walk and its captions.
+        if (opening.classList.contains('reveal')) {
+          video.pause();
+          observer.disconnect();
+          return;
+        }
+        currentFormat = next;
+        const film = new URL('./assets/gallery-walk' + (next === 'portrait' ? '-portrait' : ''), document.baseURI);
+        video.poster = film.href + '.webp';
+        if (next !== 'live') video.src = film.href + filmExtension;
+        else if (video.hasAttribute('src')) {
+          video.removeAttribute('src');
+          video.load();
+        }
+      };
+      const observer = new ResizeObserver(fitOpening);
+      fitOpening();
+      observer.observe(opening);
+      // Let the first composed frame reach the screen, then hide module
+      // evaluation and the heavy scene warm-up inside the title hold.
+      requestAnimationFrame(() => setTimeout(() => import('/src/main.ts'), 0));
+      // The hold lives in a CSS animation so it starts with the first painted
+      // frame even if a cold module fetch arrives late. Query the surviving
+      // animation after a slow start instead of restarting the timer.
+      const reveal = () => {
+        if (opening.classList.contains('reveal')) return;
+        opening.dataset.revealedAt = String(performance.now());
+        opening.classList.add('reveal');
+        if (video.src) video.play().catch(() => {});
+      };
+      const hold = document.getAnimations().find(a => a.animationName === 'prelude-hold');
+      if (hold) {
+        if (hold.playState === 'finished') reveal();
+        else hold.finished.then(reveal, reveal);
+      } else {
+        opening.addEventListener('animationend', e => {
+          if (e.animationName === 'prelude-hold') reveal();
+        });
+        setTimeout(reveal, 1600);
+      }
+    </script>
+  </body>
+</html>
